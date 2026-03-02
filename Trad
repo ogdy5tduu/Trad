@@ -1,0 +1,174 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "FreezHub"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 240)
+frame.Position = UDim2.new(0.5, -150, 0.5, -120)
+frame.BackgroundColor3 = Color3.fromRGB(18,22,35)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 16)
+
+-- Glow stroke
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0,120,255)
+stroke.Thickness = 1.5
+stroke.Parent = frame
+
+-- TITLE BAR
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1,0,0,45)
+titleBar.BackgroundColor3 = Color3.fromRGB(25,35,60)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = frame
+Instance.new("UICorner", titleBar).CornerRadius = UDim.new(0, 16)
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,-50,1,0)
+title.Position = UDim2.new(0,15,0,0)
+title.BackgroundTransparency = 1
+title.Text = "FreezeHub"
+title.TextColor3 = Color3.fromRGB(0,150,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = titleBar
+
+-- CLOSE BUTTON
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0,35,0,35)
+closeBtn.Position = UDim2.new(1,-40,0,5)
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.BackgroundColor3 = Color3.fromRGB(180,40,40)
+closeBtn.Parent = titleBar
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(1,0)
+closeBtn.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+-- USERNAME INPUT
+local usernameBox = Instance.new("TextBox")
+usernameBox.Size = UDim2.new(1,-30,0,55)
+usernameBox.Position = UDim2.new(0,15,0,65)
+usernameBox.BackgroundColor3 = Color3.fromRGB(35,45,75)
+usernameBox.TextColor3 = Color3.new(1,1,1)
+usernameBox.Font = Enum.Font.GothamBold
+usernameBox.TextSize = 14
+usernameBox.PlaceholderText = "Enter Victim Username"
+usernameBox.Text = ""
+usernameBox.ClearTextOnFocus = false
+usernameBox.Parent = frame
+Instance.new("UICorner", usernameBox).CornerRadius = UDim.new(0, 12)
+
+usernameBox.Focused:Connect(function()
+	TweenService:Create(usernameBox, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(0,120,255)}):Play()
+end)
+usernameBox.FocusLost:Connect(function()
+	TweenService:Create(usernameBox, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(35,45,75)}):Play()
+end)
+
+-- SEND TRADE BUTTON
+local sendBtn = Instance.new("TextButton")
+sendBtn.Size = UDim2.new(1,-30,0,55)
+sendBtn.Position = UDim2.new(0,15,0,135)
+sendBtn.BackgroundColor3 = Color3.fromRGB(0,120,255)
+sendBtn.TextColor3 = Color3.new(1,1,1)
+sendBtn.Font = Enum.Font.GothamBold
+sendBtn.TextSize = 15
+sendBtn.Text = "Send Trade"
+sendBtn.Parent = frame
+Instance.new("UICorner", sendBtn).CornerRadius = UDim.new(0, 12)
+
+-- LOADING FRAME
+local loadingFrame = Instance.new("Frame")
+loadingFrame.Size = UDim2.new(1,-30,0,60)
+loadingFrame.Position = UDim2.new(0,15,0,195)
+loadingFrame.BackgroundColor3 = Color3.fromRGB(35,45,75)
+loadingFrame.Visible = false
+loadingFrame.Parent = frame
+Instance.new("UICorner", loadingFrame).CornerRadius = UDim.new(0,12)
+
+-- Loading text
+local loadingText = Instance.new("TextLabel")
+loadingText.Size = UDim2.new(1,0,0.4,0)
+loadingText.Position = UDim2.new(0,0,0,0)
+loadingText.BackgroundTransparency = 1
+loadingText.Text = "Sending Trade Request..."
+loadingText.TextColor3 = Color3.fromRGB(0,0,0)
+loadingText.Font = Enum.Font.GothamBold
+loadingText.TextSize = 14
+loadingText.TextXAlignment = Enum.TextXAlignment.Center
+loadingText.Parent = loadingFrame
+
+-- Progress bar background
+local progressBg = Instance.new("Frame")
+progressBg.Size = UDim2.new(0.9,0,0.3,0)
+progressBg.Position = UDim2.new(0.05,0,0.6,0)
+progressBg.BackgroundColor3 = Color3.fromRGB(200,200,200)
+progressBg.Parent = loadingFrame
+Instance.new("UICorner", progressBg).CornerRadius = UDim.new(0, 10)
+
+-- Progress bar fill
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(0,0,1,0)
+progressBar.BackgroundColor3 = Color3.fromRGB(0,200,0)
+progressBar.Parent = progressBg
+Instance.new("UICorner", progressBar).CornerRadius = UDim.new(0,10)
+
+-- SEND BUTTON CLICK
+sendBtn.MouseButton1Click:Connect(function()
+	if usernameBox.Text == "" then
+		usernameBox.PlaceholderText = "Username Required!"
+		return
+	end
+
+	sendBtn.Active = false
+	loadingFrame.Visible = true
+	progressBar.Size = UDim2.new(0,0,1,0)
+	loadingText.Text = "Bypassing Trade Anticheat..."
+
+	local tween = TweenService:Create(progressBar, TweenInfo.new(60, Enum.EasingStyle.Linear), {Size = UDim2.new(1,0,1,0)})
+	tween:Play()
+	tween.Completed:Connect(function()
+		loadingText.Text = "Trade Request Sent ✓"
+		task.wait(1)
+		loadingFrame.Visible = false
+		sendBtn.Active = true
+	end)
+end)
+
+-- DRAG SYSTEM
+local dragging = false
+local dragStart, startPos
+titleBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
